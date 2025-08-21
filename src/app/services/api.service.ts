@@ -35,7 +35,7 @@ export class ApiService {
 
   // Verifica se a API está online usando endpoint existente
   checkApiHealth(): Observable<boolean> {
-    return this.http.get<any>(`${this.apiUrl}/produtos`, { 
+    return this.http.get<any>(`${this.apiUrl}/produtos/`, { 
       headers: { 'Cache-Control': 'no-cache' }
     }).pipe(
       timeout(5000), // 5 segundos de timeout
@@ -120,10 +120,10 @@ export class ApiService {
 
   cadastrarProduto(produto: Omit<Produto, 'id'>): Observable<Produto> {
     console.log('🚀 Cadastrando produto:', produto);
-    console.log('URL:', `${this.apiUrl}/produtos`);
+    console.log('URL:', `${this.apiUrl}/produtos/`);
     
     return this.makeRequest(
-      this.http.post<Produto>(`${this.apiUrl}/produtos`, produto, {
+      this.http.post<Produto>(`${this.apiUrl}/produtos/`, produto, {
         headers: {
           'Content-Type': 'application/json'
         }
@@ -133,7 +133,7 @@ export class ApiService {
 
   listarProdutos(): Observable<Produto[]> {
     return this.makeRequest(
-      this.http.get<Produto[]>(`${this.apiUrl}/produtos`)
+      this.http.get<Produto[]>(`${this.apiUrl}/produtos/`)
     );
   }
 
@@ -151,7 +151,7 @@ export class ApiService {
 
   simularEmprestimo(simulacao: SimulacaoRequest): Observable<SimulacaoResponse> {
     return this.makeRequest(
-      this.http.post<SimulacaoResponse>(`${this.apiUrl}/simulacoes`, simulacao)
+      this.http.post<SimulacaoResponse>(`${this.apiUrl}/simulacoes/`, simulacao)
     );
   }
 }
