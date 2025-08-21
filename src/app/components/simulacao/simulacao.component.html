@@ -1,0 +1,209 @@
+<div class="card-elevated">
+  <div class="border-b border-grayscale-50 pb-6 mb-6">
+    <h2 class="text-2xl font-semibold text-grayscale-130 mb-2">Simulação de Empréstimo</h2>
+    <p class="text-sm text-primary-90 font-medium mb-4">CAIXA Econômica Federal</p>
+    <p class="text-lg text-grayscale-90">Simule seu empréstimo com as melhores condições da CAIXA</p>
+  </div>
+
+  <form [formGroup]="simulacaoForm" (ngSubmit)="simular()" class="space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <label for="produtoId" class="label">
+          Produto de Empréstimo
+        </label>
+        <select
+          id="produtoId"
+          formControlName="produtoId"
+          class="input-field"
+        >
+          <option value="">Selecione um produto</option>
+          <option *ngFor="let produto of produtos" [value]="produto.id">
+            {{ produto.nome }} - {{ (produto.taxa * 100) | number:'1.2-2' }}% a.m.
+          </option>
+        </select>
+        <div *ngIf="simulacaoForm.get('produtoId')?.invalid && simulacaoForm.get('produtoId')?.touched" 
+             class="alert-negative mt-2">
+          Selecione um produto
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <label for="valorEmprestimo" class="label">
+          Valor do Empréstimo (R$)
+        </label>
+        <input
+          type="text"
+          id="valorEmprestimo"
+          class="input-field"
+          placeholder="Ex: 10.000,00"
+          (input)="onValorEmprestimoChange($event)"
+          (blur)="onValorEmprestimoBlur($event)"
+          [value]="valorEmprestimoFormatado"
+        />
+        <div *ngIf="simulacaoForm.get('valorEmprestimo')?.invalid && simulacaoForm.get('valorEmprestimo')?.touched" 
+             class="alert-negative mt-2">
+          Valor deve ser maior que R$ 100,00
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <label for="numeroMeses" class="label">
+          Prazo (meses)
+        </label>
+        <input
+          type="number"
+          id="numeroMeses"
+          formControlName="numeroMeses"
+          min="1"
+          [max]="produtoSelecionado?.prazo || 999"
+          class="input-field"
+          placeholder="Ex: 12"
+        />
+        <div *ngIf="simulacaoForm.get('numeroMeses')?.invalid && simulacaoForm.get('numeroMeses')?.touched" 
+             class="alert-negative mt-2">
+          <span *ngIf="simulacaoForm.get('numeroMeses')?.errors?.['required']">Prazo é obrigatório</span>
+          <span *ngIf="simulacaoForm.get('numeroMeses')?.errors?.['min']">Prazo deve ser maior que 0</span>
+          <span *ngIf="simulacaoForm.get('numeroMeses')?.errors?.['max']">
+            Prazo máximo para este produto: {{ produtoSelecionado?.prazo }} meses
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-4 flex items-end">
+        <button
+          type="submit"
+          [disabled]="simulacaoForm.invalid || loading"
+          class="btn-primary w-full"
+          [class.loading]="loading"
+        >
+          <span *ngIf="!loading">Simular Empréstimo</span>
+          <span *ngIf="loading" class="flex items-center justify-center">
+            <div class="animate-spin rounded-full h-4 w-4 border-2 border-grayscale-white border-t-transparent mr-2"></div>
+            Simulando...
+          </span>
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Resultado da Simulação -->
+  <div *ngIf="resultado" class="mt-8 pt-8 border-t border-grayscale-50">
+    <h3 class="text-2xl font-semibold text-grayscale-130 mb-8">Resultado da Simulação</h3>
+    
+    <!-- Cards de Resumo -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <!-- Card Resumo -->
+      <div class="bg-gradient-to-br from-primary-90 to-primary-110 text-grayscale-white p-8 rounded-xl shadow-elevation-4">
+        <div class="flex items-center mb-6">
+          <div class="bg-secondary-70 text-primary-130 p-3 rounded-lg mr-4">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"/>
+            </svg>
+          </div>
+          <h4 class="text-xl font-semibold">Resumo do Empréstimo</h4>
+        </div>
+        <div class="space-y-4 text-base">
+          <div class="flex justify-between">
+            <span class="text-primary-30">Produto:</span>
+            <span class="font-medium">{{ resultado.produto }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-primary-30">Valor Solicitado:</span>
+            <span class="font-medium">{{ formatarMoedaBR(resultado.valorSolicitado) }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-primary-30">Prazo:</span>
+            <span class="font-medium">{{ resultado.prazo }} meses</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-primary-30">Taxa Efetiva Mensal:</span>
+            <span class="font-medium">{{ (resultado.taxaEfetivaMensal * 100) | number:'1.2-2' }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Valores -->
+      <div class="bg-gradient-to-br from-positive-90 to-positive-110 text-grayscale-white p-8 rounded-xl shadow-elevation-4">
+        <div class="flex items-center mb-6">
+          <div class="bg-grayscale-white text-positive-110 p-3 rounded-lg mr-4">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/>
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <h4 class="text-xl font-semibold">Valores Calculados</h4>
+        </div>
+        <div class="space-y-4">
+          <div class="text-center border-b border-positive-70 pb-4">
+            <p class="text-positive-30 text-sm mb-2">Parcela Mensal</p>
+            <p class="text-3xl font-bold">{{ formatarMoedaBR(resultado.parcelaMensal) }}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-6 text-sm">
+            <div>
+              <p class="text-positive-30">Valor Total:</p>
+              <p class="font-medium text-base">{{ formatarMoedaBR(resultado.valorTotalComJuros) }}</p>
+            </div>
+            <div>
+              <p class="text-positive-30">Total de Juros:</p>
+              <p class="font-medium text-base">{{ formatarMoedaBR(resultado.valorTotalComJuros - resultado.valorSolicitado) }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações -->
+    <div class="flex justify-end mb-6">
+      <button
+        (click)="gerarPdf()"
+        class="btn-secondary flex items-center"
+      >
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        Gerar PDF
+      </button>
+    </div>
+
+    <!-- Tabela de Amortização -->
+    <div class="card-elevated">
+      <div class="border-b border-grayscale-50 pb-6 mb-6">
+        <h4 class="text-lg sm:text-xl font-semibold text-grayscale-130">Tabela de Amortização</h4>
+        <p class="text-sm sm:text-lg text-grayscale-90 mt-2">Evolução do saldo devedor mês a mês</p>
+      </div>
+      
+      <div class="overflow-x-auto shadow-elevation-2 rounded-lg border border-grayscale-50">
+        <table class="w-full text-sm sm:text-base text-left text-grayscale-110 bg-grayscale-white">
+          <thead class="bg-primary-90 text-grayscale-white">
+            <tr>
+              <th class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-left">Mês</th>
+              <th class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-right">
+                <span class="hidden sm:inline">Juros</span>
+                <span class="sm:hidden">Jur.</span>
+              </th>
+              <th class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-right">
+                <span class="hidden sm:inline">Amortização</span>
+                <span class="sm:hidden">Amort.</span>
+              </th>
+              <th class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-right">
+                <span class="hidden sm:inline">Saldo Devedor</span>
+                <span class="sm:hidden">Saldo</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of resultado.memoriaCalculo; let i = index" 
+                [class.bg-grayscale-10]="i % 2 === 0"
+                class="border-b border-grayscale-50 hover:bg-primary-10 transition-colors duration-150">
+              <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-base font-medium">{{ item.mes }}</td>
+              <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-base text-right">{{ formatarMoedaBR(item.juros) }}</td>
+              <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-base text-right">{{ formatarMoedaBR(item.amortizacao) }}</td>
+              <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-base text-right font-medium">{{ formatarMoedaBR(item.saldo) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>

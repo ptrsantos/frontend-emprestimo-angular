@@ -1,0 +1,82 @@
+/* Estilos para o menu mobile */
+.mobile-menu-enter {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-in-out;
+}
+
+.mobile-menu-enter-active {
+  max-height: 200px;
+}
+
+/* Melhorar a navegação em touch devices */
+nav a {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  touch-action: manipulation;
+}
+
+/* Evitar quebras indesejadas no título */
+nav h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100vw - 100px);
+}
+
+@media (min-width: 640px) {
+  nav h1 {
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: initial;
+  }
+}
+
+/* Melhorar o contraste para acessibilidade */
+.bg-blue-700 {
+  background-color: #1d4ed8 !important;
+}
+
+/* Smooth transitions */
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+/* Focus visível para acessibilidade */
+button:focus,
+a:focus,
+input:focus,
+select:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Loading states */
+.loading {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Improve table responsiveness */
+.table-container {
+  position: relative;
+}
+
+.table-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  background: linear-gradient(to left, white, transparent);
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .table-container::after {
+    display: none;
+  }
+}

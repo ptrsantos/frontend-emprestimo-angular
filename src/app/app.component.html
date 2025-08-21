@@ -1,0 +1,123 @@
+<div class="min-h-screen bg-grayscale-10">
+  <!-- Header CAIXA -->
+  <nav class="bg-primary-90 text-grayscale-white shadow-elevation-4">
+    <div class="container-caixa">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <div class="flex items-center space-x-4">
+            <!-- Logo CAIXA oficial -->
+            <div class="bg-grayscale-white p-2 rounded-lg flex items-center">
+              <img src="assets/caixa.png" alt="CAIXA Logo" class="w-8 h-8 object-contain">
+            </div>
+            <h1 class="text-base sm:text-lg md:text-xl font-semibold">Simulação de Empréstimos</h1>
+          </div>
+        </div>
+        
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex items-center space-x-2">
+          <a routerLink="/produtos" routerLinkActive="active" 
+             class="nav-item">
+            Produtos
+          </a>
+          <a routerLink="/cadastro" routerLinkActive="active" 
+             class="nav-item">
+            Cadastrar
+          </a>
+          <a routerLink="/simulacao" routerLinkActive="active" 
+             class="nav-item">
+            Simular
+          </a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <div class="md:hidden flex items-center">
+          <button (click)="toggleMobileMenu()" 
+                  class="p-3 rounded-md hover:bg-primary-70 transition-all duration-200 min-h-12 min-w-12"
+                  aria-label="Menu">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path *ngIf="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" 
+                    stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+              <path *ngIf="mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" 
+                    stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div class="md:hidden" [class.hidden]="!mobileMenuOpen">
+        <div class="px-2 pt-2 pb-3 space-y-1 border-t border-primary-70">
+          <a routerLink="/produtos" routerLinkActive="active" 
+             (click)="closeMobileMenu()"
+             class="block nav-item">
+            Produtos
+          </a>
+          <a routerLink="/cadastro" routerLinkActive="active" 
+             (click)="closeMobileMenu()"
+             class="block nav-item">
+            Cadastrar
+          </a>
+          <a routerLink="/simulacao" routerLinkActive="active" 
+             (click)="closeMobileMenu()"
+             class="block nav-item">
+            Simular
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <!-- Main Content -->
+  <main class="container-caixa py-12 lg:py-16">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Component de Notificação -->
+  <app-notification></app-notification>
+  
+  <!-- Debug Panel -->
+  <app-debug-panel></app-debug-panel>
+
+  <!-- Footer CAIXA -->
+  <footer class="bg-primary-90 text-grayscale-white py-12 lg:py-16 shadow-elevation-6">
+    <div class="container-caixa">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center space-x-4 mb-6">
+            <div class="bg-grayscale-white p-2 rounded-lg">
+              <img src="assets/caixa.png" alt="CAIXA Logo" class="w-6 h-6 object-contain">
+            </div>
+            <span class="text-lg font-medium">Simulação de Empréstimos</span>
+          </div>
+          <p class="text-base text-primary-30">
+            Sistema para simulação e cadastro de produtos de empréstimo da CAIXA Econômica Federal.
+          </p>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Links Úteis</h4>
+          <ul class="space-y-2 text-base">
+            <li><a href="https://www.caixa.gov.br/sobre-a-caixa/Paginas/default.aspx" target="_blank" rel="noopener noreferrer" class="text-primary-30 hover:text-grayscale-white transition-colors duration-200">Sobre a CAIXA</a></li>
+            <li><a href="https://www.caixa.gov.br/atendimento/canais-digitais/Paginas/default.aspx" target="_blank" rel="noopener noreferrer" class="text-primary-30 hover:text-grayscale-white transition-colors duration-200">Canais Digitais</a></li>
+            <li><a href="https://www.caixa.gov.br/atendimento/Paginas/encontre-a-caixa.aspx" target="_blank" rel="noopener noreferrer" class="text-primary-30 hover:text-grayscale-white transition-colors duration-200">Encontre a CAIXA</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Atendimento</h4>
+          <ul class="space-y-2 text-base">
+            <li class="text-primary-30">4004 0 104 (Capitais)</li>
+            <li class="text-primary-30">0800 104 0 104 (Demais regiões)</li>
+            <li class="text-primary-30">SAC: 0800 726 0101</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="w-full h-px bg-primary-70 my-8"></div>
+      
+      <div class="text-center text-sm text-primary-30">
+        <p>CAIXA ECONÔMICA FEDERAL - CNPJ 00.360.305/0001-04</p>
+        <p class="mt-2">© 2025 - Todos os direitos reservados</p>
+      </div>
+    </div>
+  </footer>
+</div>
